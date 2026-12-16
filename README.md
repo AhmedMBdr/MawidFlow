@@ -2,7 +2,7 @@
 
 Single-tenant, white-label, bilingual (**Arabic RTL / English LTR**) appointment booking and front-desk operations portal designed for \$0 hosting.
 
-> **Current Status:** Phase 0 (Bootstrap, Modular Monolith, PostgreSQL Schema & Infrastructure) is complete — see [BIG_PLAN.md](BIG_PLAN.md).
+> **Current Status:** Phase 0 (Bootstrap, Modular Monolith, PostgreSQL Schema & Infrastructure) is complete.
 
 ## Architecture
 
