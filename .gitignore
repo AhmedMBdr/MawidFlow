@@ -1,0 +1,32 @@
+# .NET
+bin/
+obj/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+.vs/
+TestResults/
+*.trx
+*.coverage
+*.binlog
+
+# Node / Frontend
+web/node_modules/
+web/dist/
+web/.vite/
+
+# Secrets & local config
+.env
+.env.*
+appsettings.Local.json
+appsettings.*.Local.json
+
+# SDD / agent scratch
+.superpowers/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+*.swp
+*~

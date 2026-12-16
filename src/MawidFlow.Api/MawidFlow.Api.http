@@ -1,0 +1,5 @@
+@baseUrl = http://localhost:5080
+
+### Health check
+GET {{baseUrl}}/health
+Accept: application/json
