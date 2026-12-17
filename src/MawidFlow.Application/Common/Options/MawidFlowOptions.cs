@@ -11,6 +11,7 @@ public sealed class MawidFlowOptions
     public int WalkInBackdateMinutes { get; set; } = 15;
     public int NoShowGraceMinutes { get; set; } = 15;
     public int AlternativeSlotsMax { get; set; } = 5;
+    public string PublicBaseUrl { get; set; } = string.Empty;
 
     public JwtOptions Jwt { get; set; } = new();
     public EmailOptions Email { get; set; } = new();

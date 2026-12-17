@@ -15,6 +15,9 @@ public static class DomainErrors
             detail,
             new Dictionary<string, object?> { ["errors"] = errors });
 
+    public static DomainError Unauthenticated(string detail = "Authentication is required.") =>
+        new("unauthenticated", "Unauthenticated", 401, detail);
+
     public static DomainError Forbidden(string detail = "You are not allowed to perform this action.") =>
         new("forbidden", "Forbidden", 403, detail);
 
@@ -23,6 +26,16 @@ public static class DomainErrors
 
     public static DomainError SlotConflict(string detail = "The selected time is no longer available.") =>
         new("slot-conflict", "Slot Conflict", 409, detail);
+
+    public static DomainError SlotConflict(
+        IReadOnlyList<SlotAlternative> alternatives,
+        string detail = "Another booking took this slot moments ago.") =>
+        new(
+            "slot-conflict",
+            "The selected time is no longer available.",
+            409,
+            detail,
+            new Dictionary<string, object?> { ["alternatives"] = alternatives });
 
     public static DomainError ConcurrencyConflict(string detail = "The resource was modified by another request.") =>
         new("concurrency-conflict", "Concurrency Conflict", 409, detail);
@@ -73,4 +86,7 @@ public static class DomainErrors
 
     public static DomainError CancellationCutoffPassed(string detail = "The cancellation cutoff window has passed.") =>
         new("cancellation-cutoff-passed", "Cancellation Cutoff Passed", 422, detail);
+
+    public static DomainError RateLimited(string detail = "Too many requests. Please retry later.") =>
+        new("rate-limited", "Too Many Requests", 429, detail);
 }

@@ -1,0 +1,178 @@
+@baseUrl = http://localhost:5080
+@receptionistToken = replace-with-receptionist-jwt
+@providerToken = replace-with-provider-jwt
+@cronKey = replace-with-cron-key
+@serviceId = 00000000-0000-0000-0000-000000000001
+@providerId = 00000000-0000-0000-0000-000000000002
+@appointmentId = 00000000-0000-0000-0000-000000000003
+@notificationId = 00000000-0000-0000-0000-000000000004
+@whatsAppNotificationId = 00000000-0000-0000-0000-000000000005
+@referenceCode = MWF-2026-0001
+@idempotencyKey = 7c9e6679-7425-40de-944b-e07fc1f90ae7
+
+### ============================================================================
+### 1. Public Booking (POST /api/public/bookings)
+### ============================================================================
+
+### 1.1 Create public booking (201 Created + Location: /manage/{referenceCode})
+POST {{baseUrl}}/api/public/bookings
+Content-Type: application/json
+Idempotency-Key: {{idempotencyKey}}
+
+{
+  "serviceId": "{{serviceId}}",
+  "providerId": "{{providerId}}",
+  "startUtc": "2026-12-20T08:00:00Z",
+  "fullName": "أحمد حسن",
+  "phoneCountryCode": "+20",
+  "phoneNational": "01001234567",
+  "email": "ahmed@example.com",
+  "preferredLocale": "ar"
+}
+
+### 1.2 Replay public booking with same Idempotency-Key (201 Created, cached response)
+POST {{baseUrl}}/api/public/bookings
+Content-Type: application/json
+Idempotency-Key: {{idempotencyKey}}
+
+{
+  "serviceId": "{{serviceId}}",
+  "providerId": "{{providerId}}",
+  "startUtc": "2026-12-20T08:00:00Z",
+  "fullName": "أحمد حسن",
+  "phoneCountryCode": "+20",
+  "phoneNational": "01001234567",
+  "email": "ahmed@example.com",
+  "preferredLocale": "ar"
+}
+
+### 1.3 Create public booking with invalid phone & locale (400 validation-failed)
+POST {{baseUrl}}/api/public/bookings
+Content-Type: application/json
+
+{
+  "serviceId": "{{serviceId}}",
+  "providerId": "{{providerId}}",
+  "startUtc": "2026-12-20T08:00:00Z",
+  "fullName": "A",
+  "phoneCountryCode": "+20",
+  "phoneNational": "123",
+  "email": "not-an-email",
+  "preferredLocale": "fr"
+}
+
+### 1.4 Create public booking with Unspecified timestamp (422 slot-unavailable)
+POST {{baseUrl}}/api/public/bookings
+Content-Type: application/json
+
+{
+  "serviceId": "{{serviceId}}",
+  "providerId": "{{providerId}}",
+  "startUtc": "2026-12-20T08:00:00",
+  "fullName": "Sara Ali",
+  "phoneCountryCode": "+20",
+  "phoneNational": "01009998877",
+  "email": null,
+  "preferredLocale": "en"
+}
+
+### ============================================================================
+### 2. Public Lookup & Self-Cancel (/api/public/bookings/lookup, /{ref}/cancel)
+### ============================================================================
+
+### 2.1 Lookup booking by reference code and phone last 4 (200 OK)
+POST {{baseUrl}}/api/public/bookings/lookup
+Content-Type: application/json
+
+{
+  "referenceCode": "{{referenceCode}}",
+  "phoneLast4": "4567"
+}
+
+### 2.2 Lookup booking with wrong phone last 4 (404 not-found; 5 failures -> 429)
+POST {{baseUrl}}/api/public/bookings/lookup
+Content-Type: application/json
+
+{
+  "referenceCode": "{{referenceCode}}",
+  "phoneLast4": "0000"
+}
+
+### 2.3 Self-cancel booking before cutoff (200 OK)
+POST {{baseUrl}}/api/public/bookings/{{referenceCode}}/cancel
+Content-Type: application/json
+
+{
+  "phoneLast4": "4567",
+  "reason": "Travel plans changed"
+}
+
+### 2.4 Self-cancel with invalid phoneLast4 format (400 validation-failed)
+POST {{baseUrl}}/api/public/bookings/{{referenceCode}}/cancel
+Content-Type: application/json
+
+{
+  "phoneLast4": "12ab",
+  "reason": null
+}
+
+### ============================================================================
+### 3. Admin WhatsApp Links & Notification Outbox (StaffDesk)
+### ============================================================================
+
+### 3.1 Generate WhatsApp reminder link for an appointment (201 Created - StaffDesk)
+POST {{baseUrl}}/api/admin/appointments/{{appointmentId}}/whatsapp-links
+Authorization: Bearer {{receptionistToken}}
+Content-Type: application/json
+
+{
+  "templateKey": "AppointmentReminder"
+}
+
+### 3.2 Generate WhatsApp link with invalid templateKey (400 validation-failed)
+POST {{baseUrl}}/api/admin/appointments/{{appointmentId}}/whatsapp-links
+Authorization: Bearer {{receptionistToken}}
+Content-Type: application/json
+
+{
+  "templateKey": 99
+}
+
+### 3.3 Generate WhatsApp link as Provider role (403 forbidden)
+POST {{baseUrl}}/api/admin/appointments/{{appointmentId}}/whatsapp-links
+Authorization: Bearer {{providerToken}}
+Content-Type: application/json
+
+{
+  "templateKey": "AppointmentReminder"
+}
+
+### 3.4 List notification outbox entries filtered by channel/status (200 OK - StaffDesk)
+GET {{baseUrl}}/api/admin/notifications?channel=Email&status=Failed&fromUtc=2026-12-01T00:00:00Z&toUtc=2026-12-31T23:59:59Z&page=1&pageSize=25
+Authorization: Bearer {{receptionistToken}}
+Accept: application/json
+
+### 3.5 List notifications with out-of-range pageSize (400 validation-failed)
+GET {{baseUrl}}/api/admin/notifications?page=1&pageSize=200
+Authorization: Bearer {{receptionistToken}}
+Accept: application/json
+
+### 3.6 Retry failed email notification (200 OK, or 409 invalid-transition if not Failed Email)
+POST {{baseUrl}}/api/admin/notifications/{{notificationId}}/retry
+Authorization: Bearer {{receptionistToken}}
+
+### 3.7 Mark WhatsApp link notification as Opened (204 No Content, or 409 invalid-transition for Email)
+POST {{baseUrl}}/api/admin/notifications/{{whatsAppNotificationId}}/opened
+Authorization: Bearer {{receptionistToken}}
+
+### ============================================================================
+### 4. Internal Notification Sweep (Cron Key)
+### ============================================================================
+
+### 4.1 Run hourly due-email recovery and 90d/30d retention purge (200 OK)
+POST {{baseUrl}}/api/internal/notifications/sweep
+X-MWF-Cron-Key: {{cronKey}}
+
+### 4.2 Run sweep without/with wrong cron key (401 unauthenticated)
+POST {{baseUrl}}/api/internal/notifications/sweep
+X-MWF-Cron-Key: invalid-cron-key

@@ -10,7 +10,8 @@ public sealed class MawidFlowWebApplicationFactory(
     string connectionString,
     string environmentName = "Development",
     Action<IApplicationBuilder>? configureExtraEndpoints = null,
-    IReadOnlyDictionary<string, string?>? settings = null) : WebApplicationFactory<Program>
+    IReadOnlyDictionary<string, string?>? settings = null,
+    Action<IServiceCollection>? configureServices = null) : WebApplicationFactory<Program>
 {
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
@@ -18,7 +19,10 @@ public sealed class MawidFlowWebApplicationFactory(
         builder.UseSolutionRelativeContentRoot("src/MawidFlow.Api");
         builder.UseEnvironment(environmentName);
         builder.UseSetting("ConnectionStrings:Default", connectionString);
+        builder.UseSetting("Jwt:Issuer", "mawidflow");
+        builder.UseSetting("Jwt:Audience", "mawidflow-staff");
         builder.UseSetting("Jwt:SigningKey", "mawidflow-integration-test-signing-key-0123456789");
+        builder.UseSetting("MawidFlow:Demo:Enabled", "true");
         builder.UseSetting("RateLimiting:Enabled", "false");
 
         if (settings is not null)
@@ -33,6 +37,11 @@ public sealed class MawidFlowWebApplicationFactory(
         {
             builder.ConfigureServices(services =>
                 services.AddSingleton<IStartupFilter>(new PostPipelineStartupFilter(configureExtraEndpoints)));
+        }
+
+        if (configureServices is not null)
+        {
+            builder.ConfigureServices(configureServices);
         }
     }
 

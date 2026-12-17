@@ -1,3 +1,4 @@
+using System.Globalization;
 using MawidFlow.Domain.Common;
 using Microsoft.AspNetCore.Diagnostics;
 
@@ -20,6 +21,12 @@ public sealed class GlobalExceptionHandler(
                 httpContext.Request.Method,
                 httpContext.Request.Path,
                 domainException.Error.Detail);
+
+            if (exception is RateLimitedException rateLimited)
+            {
+                httpContext.Response.Headers.RetryAfter =
+                    rateLimited.RetryAfterSeconds.ToString(CultureInfo.InvariantCulture);
+            }
 
             await MawidFlowProblems.WriteAsync(httpContext, domainException.Error, cancellationToken);
             return true;

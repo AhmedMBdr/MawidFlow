@@ -1,11 +1,13 @@
 using System.Text.Json.Serialization;
 using FluentValidation;
+using MawidFlow.Api.Booking;
 using MawidFlow.Api.Catalog;
 using MawidFlow.Api.Endpoints;
 using MawidFlow.Api.HostedServices;
 using MawidFlow.Api.Identity;
 using MawidFlow.Api.Logging;
 using MawidFlow.Api.Middleware;
+using MawidFlow.Api.Notifications;
 using MawidFlow.Api.Scheduling;
 using MawidFlow.Api.Security;
 using MawidFlow.Api.Settings;
@@ -103,6 +105,8 @@ app.MapProviderEndpoints();
 app.MapWorkingHoursEndpoints();
 app.MapBlockedSlotEndpoints();
 app.MapPublicSlotEndpoints();
+app.MapPublicBookingEndpoints();
+app.MapNotificationEndpoints();
 
 AdminEndpointPolicyGuard.EnsureCompliant(app);
 

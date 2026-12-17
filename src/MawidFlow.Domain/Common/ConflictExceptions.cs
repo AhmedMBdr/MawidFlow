@@ -14,3 +14,9 @@ public sealed class ReferenceCodeCollisionException(string? detail = null)
 
 public sealed class CustomerPhoneCollisionException(string? detail = null)
     : DomainException(DomainErrors.DuplicateResource(detail ?? "Customer phone collision."));
+
+public sealed class RateLimitedException(int retryAfterSeconds, string? detail = null)
+    : DomainException(DomainErrors.RateLimited(detail ?? "Too many requests. Please retry later."))
+{
+    public int RetryAfterSeconds { get; } = Math.Max(1, retryAfterSeconds);
+}

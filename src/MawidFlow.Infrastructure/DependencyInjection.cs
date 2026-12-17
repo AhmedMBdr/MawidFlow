@@ -1,3 +1,4 @@
+using MawidFlow.Application.Booking;
 using MawidFlow.Application.Catalog;
 using MawidFlow.Application.Common.Options;
 using MawidFlow.Application.Common.Ports;
@@ -6,6 +7,7 @@ using MawidFlow.Application.Notifications;
 using MawidFlow.Application.Scheduling;
 using MawidFlow.Application.Settings;
 using MawidFlow.Domain.ValueRules;
+using MawidFlow.Infrastructure.Booking;
 using MawidFlow.Infrastructure.Catalog;
 using MawidFlow.Infrastructure.Health;
 using MawidFlow.Infrastructure.Identity;
@@ -20,6 +22,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Options;
 
 namespace MawidFlow.Infrastructure;
 
@@ -73,14 +76,40 @@ public static class DependencyInjection
         services.AddScoped<IBlockedSlotStore, EfBlockedSlotStore>();
         services.AddScoped<IBlockedSlotService, BlockedSlotService>();
 
+        services.Configure<ResendOptions>(configuration.GetSection(ResendOptions.SectionName));
+        services.TryAddSingleton(sp => sp.GetRequiredService<IOptions<MawidFlowOptions>>().Value);
+
         services.AddSingleton<ITimeZoneValidator, TimeZoneStartupValidator>();
         services.AddSingleton<IReferenceCodeGenerator, ReferenceCodeGenerator>();
         services.AddSingleton<ITemplateRenderer, TemplateRenderer>();
         services.AddSingleton(sp => new SlotCalculationEngine(
             sp.GetRequiredService<TimeProvider>(),
-            sp.GetRequiredService<Microsoft.Extensions.Options.IOptions<MawidFlowOptions>>().Value));
+            sp.GetRequiredService<IOptions<MawidFlowOptions>>().Value));
         services.AddScoped<ISlotDataStore, EfSlotDataStore>();
         services.AddScoped<IPublicSlotService, PublicSlotService>();
+
+        services.AddSingleton<IBookingIdempotencyStore, MemoryBookingIdempotencyStore>();
+        services.AddSingleton<IManageLookupLockoutStore, MemoryManageLookupLockoutStore>();
+        services.AddScoped<IAlternativeSlotDataStore, EfAlternativeSlotDataStore>();
+        services.AddScoped<IAlternativeSlotFinder, AlternativeSlotFinder>();
+        services.AddScoped<IPublicBookingStore, EfPublicBookingStore>();
+        services.AddScoped<IPublicBookingService, PublicBookingService>();
+
+        services.AddSingleton<ChannelNotificationQueue>();
+        services.AddSingleton<INotificationQueue>(sp => sp.GetRequiredService<ChannelNotificationQueue>());
+        services.AddSingleton<INotificationQueueReader>(sp => sp.GetRequiredService<ChannelNotificationQueue>());
+        services.AddScoped<INotificationOutboxStore, EfNotificationOutboxStore>();
+        services.AddScoped<INotificationDispatchStore, EfNotificationOutboxStore>();
+        services.AddScoped<INotificationOutboxService, NotificationOutboxService>();
+        services.AddScoped<INotificationDispatchProcessor, NotificationDispatchProcessor>();
+        services.AddHttpClient<IEmailSender, ResendEmailSender>((sp, client) =>
+        {
+            var opts = sp.GetRequiredService<IOptions<ResendOptions>>().Value;
+            client.BaseAddress = new Uri(string.IsNullOrWhiteSpace(opts.BaseUrl) ? "https://api.resend.com/" : opts.BaseUrl);
+            client.Timeout = TimeSpan.FromSeconds(10);
+        });
+        services.AddHostedService<NotificationDispatcher>();
+
         services.AddHealthChecks().AddCheck<DatabaseHealthCheck>("database");
 
         return services;
