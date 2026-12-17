@@ -2,7 +2,7 @@ using MawidFlow.Domain.Enums;
 
 namespace MawidFlow.Domain.Entities;
 
-public class Appointment
+public partial class Appointment
 {
     public Guid Id { get; set; }
     public string ReferenceCode { get; set; } = string.Empty;

@@ -2,17 +2,17 @@
 
 Single-tenant, white-label, bilingual (**Arabic RTL / English LTR**) appointment booking and front-desk operations portal designed for \$0 hosting.
 
-> **Current Status:** Phase 0 (Bootstrap, Modular Monolith, PostgreSQL Schema & Infrastructure) is complete.
+> **Current Status:** Foundation (Modular Monolith, PostgreSQL schema & infrastructure) and Domain Core (appointment state machine, DST-aware slot engine, value rules, PostgreSQL error translation, and bilingual email/WhatsApp templates) are complete.
 
 ## Architecture
 
 MawidFlow is structured as a **.NET 10 Modular Monolith** paired with a standalone **React 19 + Vite** SPA and a **Cloudflare Pages Function** same-origin API proxy:
 
-- `src/MawidFlow.Domain` — BCL-only domain entities, enums, value helpers (`Guid.CreateVersion7()`), and domain errors.
-- `src/MawidFlow.Application` — Application options (`MawidFlowOptions`) and ports (`IAppDbContext`, `ICurrentUser`, `IEmailSender`, `INotificationQueue`, `IPaymentGateway`, `ITimeZoneValidator`), referencing `Domain` only.
-- `src/MawidFlow.Infrastructure` — EF Core 10 + Npgsql `AppDbContext`, ASP.NET Core Identity, PostgreSQL `InitialCreate` migration, `SlowTransactionInterceptor`, `DatabaseHealthCheck`, and `TimeZoneStartupValidator`.
+- `src/MawidFlow.Domain` — BCL-only domain entities, enums, `Appointment.TransitionTo` state machine, value rules (`PhoneNormalizer`, `ReferenceCodeGenerator`, `Guid.CreateVersion7()`), and domain error catalog / conflict exceptions.
+- `src/MawidFlow.Application` — Application options (`MawidFlowOptions`), ports (`IAppDbContext`, `ICurrentUser`, `IEmailSender`, `INotificationQueue`, `IPaymentGateway`, `ITimeZoneValidator`, `ITemplateRenderer`), DST-aware `SlotCalculationEngine` & `BusinessTimeConverter`, and FluentValidation (`ContactInfoValidator`), referencing `Domain` only.
+- `src/MawidFlow.Infrastructure` — EF Core 10 + Npgsql `AppDbContext`, ASP.NET Core Identity, PostgreSQL `InitialCreate` migration, `PostgresExceptionTranslator`, bilingual `TemplateRenderer`, `SlowTransactionInterceptor`, `DatabaseHealthCheck`, and `TimeZoneStartupValidator`.
 - `src/MawidFlow.Api` — ASP.NET Core Minimal APIs, Serilog PII masking, RFC 9457 `GlobalExceptionHandler`, `GET /health`, and Workstation GC / `DOTNET_GCHeapHardLimit` (`180 MB`) configuration.
-- `tests/MawidFlow.UnitTests` — Architecture boundary (`NFR-027`), domain contract, Serilog PII masking (`NFR-019`), slow-transaction, and timezone validation tests.
+- `tests/MawidFlow.UnitTests` — Architecture boundary, state-machine, slot-engine/DST, value-rule, PostgreSQL error translator, template snapshot, Serilog PII masking, slow-transaction, and timezone validation tests.
 - `tests/MawidFlow.IntegrationTests` — Real PostgreSQL 16+ integration harness (`PostgresTestFixture`, `MawidFlowWebApplicationFactory`) verifying `EX_Appointments_Provider_NoOverlap` (`23P01`), `/health`, startup timezone validation, and Production `ProblemDetails`.
 - `web/` — React 19 + TypeScript + Vite + Tailwind CSS v3.4 SPA using logical RTL/LTR CSS utilities (`ms-*`, `me-*`, `text-start`, etc.) and `web/functions/api/[[path]].ts` same-origin proxy.
 

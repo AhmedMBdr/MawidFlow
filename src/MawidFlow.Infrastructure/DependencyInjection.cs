@@ -1,6 +1,11 @@
+using MawidFlow.Application.Common.Options;
 using MawidFlow.Application.Common.Ports;
+using MawidFlow.Application.Notifications;
+using MawidFlow.Application.Scheduling;
+using MawidFlow.Domain.ValueRules;
 using MawidFlow.Infrastructure.Health;
 using MawidFlow.Infrastructure.Identity;
+using MawidFlow.Infrastructure.Notifications;
 using MawidFlow.Infrastructure.Persistence;
 using MawidFlow.Infrastructure.Persistence.Interceptors;
 using MawidFlow.Infrastructure.Time;
@@ -42,6 +47,11 @@ public static class DependencyInjection
             .AddEntityFrameworkStores<AppDbContext>();
 
         services.AddSingleton<ITimeZoneValidator, TimeZoneStartupValidator>();
+        services.AddSingleton<IReferenceCodeGenerator, ReferenceCodeGenerator>();
+        services.AddSingleton<ITemplateRenderer, TemplateRenderer>();
+        services.AddSingleton(sp => new SlotCalculationEngine(
+            sp.GetRequiredService<TimeProvider>(),
+            sp.GetRequiredService<Microsoft.Extensions.Options.IOptions<MawidFlowOptions>>().Value));
         services.AddHealthChecks().AddCheck<DatabaseHealthCheck>("database");
 
         return services;
