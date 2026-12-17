@@ -13,7 +13,7 @@ public static class MawidFlowProblems
         HttpContext ctx,
         DomainError error,
         CancellationToken cancellationToken = default) =>
-        WriteAsync(ctx, error.Status, error.Code, error.Title, error.Detail, extensions: null, cancellationToken);
+        WriteAsync(ctx, error.Status, error.Code, error.Title, error.Detail, error.Extensions, cancellationToken);
 
     public static async Task WriteAsync(
         HttpContext ctx,

@@ -1,0 +1,382 @@
+@baseUrl = http://localhost:5080
+@adminToken = replace-with-admin-jwt
+@receptionistToken = replace-with-receptionist-jwt
+@serviceId = 00000000-0000-0000-0000-000000000001
+@providerId = 00000000-0000-0000-0000-000000000002
+@providerUserId = 00000000-0000-0000-0000-000000000003
+@receptionistUserId = 00000000-0000-0000-0000-000000000004
+@blockedSlotId = 00000000-0000-0000-0000-000000000005
+@userId = 00000000-0000-0000-0000-000000000006
+@settingsRowVersion = 1
+@date = 2026-12-20
+
+### ============================================================================
+### 1. Settings (Public + Admin)
+### ============================================================================
+
+### 1.1 Get public white-label settings (200 OK)
+GET {{baseUrl}}/api/public/settings
+Accept: application/json
+
+### 1.2 Get admin business settings including RowVersion (200 OK - AdminOnly)
+GET {{baseUrl}}/api/admin/settings
+Authorization: Bearer {{adminToken}}
+Accept: application/json
+
+### 1.3 Get admin business settings as Receptionist (403 Forbidden)
+GET {{baseUrl}}/api/admin/settings
+Authorization: Bearer {{receptionistToken}}
+
+### 1.4 Update business settings (200 OK - AdminOnly)
+PUT {{baseUrl}}/api/admin/settings
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "nameAr": "عيادة النور الطبية",
+  "nameEn": "Al-Nour Medical Clinic",
+  "logoUrl": "https://cdn.example.com/logo.png",
+  "primaryColor": "#0F766E",
+  "timeZoneId": "Africa/Cairo",
+  "defaultLocale": "ar",
+  "currency": "EGP",
+  "whatsAppNumber": "+201001234567",
+  "cancellationCutoffHours": 12,
+  "terminologyPreset": "DoctorPatient",
+  "rowVersion": {{settingsRowVersion}}
+}
+
+### 1.5 Update settings with low-contrast color & invalid timezone (400 validation-failed)
+PUT {{baseUrl}}/api/admin/settings
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "nameAr": "عيادة النور",
+  "nameEn": "Al-Nour Clinic",
+  "logoUrl": null,
+  "primaryColor": "#CCCCCC",
+  "timeZoneId": "Invalid/Zone",
+  "defaultLocale": "ar",
+  "currency": "EGP",
+  "whatsAppNumber": "+201001234567",
+  "cancellationCutoffHours": 12,
+  "terminologyPreset": "DoctorPatient",
+  "rowVersion": {{settingsRowVersion}}
+}
+
+### 1.6 Update settings with stale RowVersion (409 concurrency-conflict)
+PUT {{baseUrl}}/api/admin/settings
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "nameAr": "عيادة النور الطبية",
+  "nameEn": "Al-Nour Medical Clinic",
+  "logoUrl": null,
+  "primaryColor": "#0F766E",
+  "timeZoneId": "Africa/Cairo",
+  "defaultLocale": "ar",
+  "currency": "EGP",
+  "whatsAppNumber": "+201001234567",
+  "cancellationCutoffHours": 12,
+  "terminologyPreset": "DoctorPatient",
+  "rowVersion": 999999
+}
+
+### ============================================================================
+### 2. Services (Public + Admin)
+### ============================================================================
+
+### 2.1 List public active services with at least one active provider (200 OK)
+GET {{baseUrl}}/api/public/services
+Accept: application/json
+
+### 2.2 List all services for staff desk (200 OK - StaffDesk)
+GET {{baseUrl}}/api/admin/services
+Authorization: Bearer {{receptionistToken}}
+Accept: application/json
+
+### 2.3 Create a new service (201 Created - AdminOnly)
+POST {{baseUrl}}/api/admin/services
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "nameAr": "كشف عام",
+  "nameEn": "General Consultation",
+  "descriptionAr": "استشارة طبية أولية",
+  "descriptionEn": "Initial medical consultation",
+  "durationMinutes": 30,
+  "bufferMinutes": 5,
+  "price": 300.00,
+  "isActive": true,
+  "displayOrder": 1
+}
+
+### 2.4 Update an existing service (200 OK - AdminOnly; preserves appointment snapshots)
+PUT {{baseUrl}}/api/admin/services/{{serviceId}}
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "nameAr": "كشف عام محدث",
+  "nameEn": "General Consultation Updated",
+  "descriptionAr": "استشارة طبية شاملة",
+  "descriptionEn": "Comprehensive medical consultation",
+  "durationMinutes": 45,
+  "bufferMinutes": 10,
+  "price": 450.00,
+  "isActive": true,
+  "displayOrder": 1
+}
+
+### 2.5 Update unknown service (404 not-found)
+PUT {{baseUrl}}/api/admin/services/00000000-0000-0000-0000-000000000000
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "nameAr": "خدمة غير موجودة",
+  "nameEn": "Missing Service",
+  "descriptionAr": null,
+  "descriptionEn": null,
+  "durationMinutes": 30,
+  "bufferMinutes": 0,
+  "price": 100.00,
+  "isActive": true,
+  "displayOrder": 0
+}
+
+### ============================================================================
+### 3. Providers & Service Assignments (Public + Admin)
+### ============================================================================
+
+### 3.1 List active providers offering a public service (200 OK)
+GET {{baseUrl}}/api/public/services/{{serviceId}}/providers
+Accept: application/json
+
+### 3.2 List public providers for unknown service (404 not-found)
+GET {{baseUrl}}/api/public/services/00000000-0000-0000-0000-000000000000/providers
+Accept: application/json
+
+### 3.3 List all providers and assigned service IDs (200 OK - StaffDesk)
+GET {{baseUrl}}/api/admin/providers
+Authorization: Bearer {{receptionistToken}}
+Accept: application/json
+
+### 3.4 Create a new provider linked to a Provider user (201 Created - AdminOnly)
+POST {{baseUrl}}/api/admin/providers
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "nameAr": "د. سارة حسن",
+  "nameEn": "Dr. Sara Hassan",
+  "specialtyAr": "طب الأسنان",
+  "specialtyEn": "Dentistry",
+  "isActive": true,
+  "displayOrder": 1,
+  "userId": "{{providerUserId}}"
+}
+
+### 3.5 Create provider linked to a non-Provider role user (422 provider-role-required)
+POST {{baseUrl}}/api/admin/providers
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "nameAr": "د. غير صالح",
+  "nameEn": "Invalid Role Link",
+  "specialtyAr": null,
+  "specialtyEn": null,
+  "isActive": true,
+  "displayOrder": 2,
+  "userId": "{{receptionistUserId}}"
+}
+
+### 3.6 Update an existing provider (200 OK - AdminOnly)
+PUT {{baseUrl}}/api/admin/providers/{{providerId}}
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "nameAr": "د. سارة حسن",
+  "nameEn": "Dr. Sara Hassan",
+  "specialtyAr": "تقويم الأسنان",
+  "specialtyEn": "Orthodontics",
+  "isActive": true,
+  "displayOrder": 1,
+  "userId": "{{providerUserId}}"
+}
+
+### 3.7 Replace all services assigned to a provider (200 OK - AdminOnly)
+PUT {{baseUrl}}/api/admin/providers/{{providerId}}/services
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "serviceIds": [
+    "{{serviceId}}"
+  ]
+}
+
+### ============================================================================
+### 4. Split-Shift Working Hours (Admin / StaffDesk)
+### ============================================================================
+
+### 4.1 Get provider 7-day weekly working hours (200 OK - StaffDesk)
+GET {{baseUrl}}/api/admin/providers/{{providerId}}/working-hours
+Authorization: Bearer {{receptionistToken}}
+Accept: application/json
+
+### 4.2 Atomically replace provider weekly working hours (200 OK - AdminOnly)
+PUT {{baseUrl}}/api/admin/providers/{{providerId}}/working-hours
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "days": [
+    {
+      "dayOfWeek": 0,
+      "intervals": [
+        { "startTime": "09:00", "endTime": "13:00" },
+        { "startTime": "17:00", "endTime": "21:00" }
+      ]
+    },
+    {
+      "dayOfWeek": 1,
+      "intervals": [
+        { "startTime": "09:00", "endTime": "13:00" }
+      ]
+    }
+  ]
+}
+
+### 4.3 Replace working hours with overlapping intervals (400 validation-failed)
+PUT {{baseUrl}}/api/admin/providers/{{providerId}}/working-hours
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "days": [
+    {
+      "dayOfWeek": 0,
+      "intervals": [
+        { "startTime": "09:00", "endTime": "13:00" },
+        { "startTime": "12:30", "endTime": "15:00" }
+      ]
+    }
+  ]
+}
+
+### ============================================================================
+### 5. Blocked Time Slots (Admin / StaffDesk)
+### ============================================================================
+
+### 5.1 List blocked slots intersecting a UTC range (200 OK - StaffDesk)
+GET {{baseUrl}}/api/admin/blocked-slots?fromUtc=2026-12-20T00:00:00Z&toUtc=2026-12-21T00:00:00Z&providerId={{providerId}}
+Authorization: Bearer {{receptionistToken}}
+Accept: application/json
+
+### 5.2 Create a provider-specific blocked slot in business-local time (201 Created - AdminOnly)
+POST {{baseUrl}}/api/admin/blocked-slots
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "providerId": "{{providerId}}",
+  "startLocal": "2026-12-20T12:00",
+  "endLocal": "2026-12-20T13:00",
+  "reason": "Conference break"
+}
+
+### 5.3 Create a clinic-wide blocked slot overlapping active appointments (409 block-overlaps-appointments)
+POST {{baseUrl}}/api/admin/blocked-slots
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "providerId": null,
+  "startLocal": "2026-12-20T10:00",
+  "endLocal": "2026-12-20T11:00",
+  "reason": "Clinic maintenance"
+}
+
+### 5.4 Delete a blocked slot (204 No Content - AdminOnly)
+DELETE {{baseUrl}}/api/admin/blocked-slots/{{blockedSlotId}}
+Authorization: Bearer {{adminToken}}
+
+### 5.5 Delete unknown blocked slot (404 not-found)
+DELETE {{baseUrl}}/api/admin/blocked-slots/00000000-0000-0000-0000-000000000000
+Authorization: Bearer {{adminToken}}
+
+### ============================================================================
+### 6. Public Slots (Anonymous, Rate-Limited)
+### ============================================================================
+
+### 6.1 Get available public slots for service, provider, and date (200 OK)
+GET {{baseUrl}}/api/public/slots?serviceId={{serviceId}}&providerId={{providerId}}&date={{date}}
+Accept: application/json
+
+### 6.2 Get public slots with invalid date format (400 validation-failed)
+GET {{baseUrl}}/api/public/slots?serviceId={{serviceId}}&providerId={{providerId}}&date=20-12-2026
+Accept: application/json
+
+### 6.3 Get public slots with unlinked service/provider (422 provider-service-mismatch)
+GET {{baseUrl}}/api/public/slots?serviceId={{serviceId}}&providerId={{providerId}}&date={{date}}
+Accept: application/json
+
+### ============================================================================
+### 7. Staff Users (AdminOnly)
+### ============================================================================
+
+### 7.1 List all staff users (200 OK - AdminOnly)
+GET {{baseUrl}}/api/admin/users
+Authorization: Bearer {{adminToken}}
+Accept: application/json
+
+### 7.2 Create a new staff user (201 Created - AdminOnly)
+POST {{baseUrl}}/api/admin/users
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "email": "dr.sara@mawidflow.local",
+  "fullName": "Dr. Sara Hassan",
+  "role": "Provider",
+  "password": "StrongPassword!123",
+  "isActive": true
+}
+
+### 7.3 Update staff user profile, role, email, or status (200 OK - AdminOnly)
+PUT {{baseUrl}}/api/admin/users/{{userId}}
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "fullName": "Dr. Sara Hassan",
+  "role": "Provider",
+  "isActive": true,
+  "email": "dr.sara@mawidflow.local"
+}
+
+### 7.4 Demote a user currently linked to a provider (409 provider-user-linked)
+PUT {{baseUrl}}/api/admin/users/{{providerUserId}}
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "fullName": "Dr. Sara Hassan",
+  "role": "Receptionist",
+  "isActive": true
+}
+
+### 7.5 Reset staff user password (200 OK - AdminOnly)
+POST {{baseUrl}}/api/admin/users/{{userId}}/reset-password
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "password": "NewStrongPassword!456"
+}
