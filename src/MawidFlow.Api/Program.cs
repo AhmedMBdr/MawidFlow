@@ -1,17 +1,18 @@
-using System.Security.Cryptography;
-using System.Text;
 using System.Text.Json.Serialization;
+using FluentValidation;
 using MawidFlow.Api.Endpoints;
 using MawidFlow.Api.HostedServices;
+using MawidFlow.Api.Identity;
 using MawidFlow.Api.Logging;
 using MawidFlow.Api.Middleware;
+using MawidFlow.Api.Security;
+using MawidFlow.Application;
 using MawidFlow.Application.Common.Options;
 using MawidFlow.Infrastructure;
 using Microsoft.AspNetCore.Http.Features;
-using Microsoft.AspNetCore.HttpOverrides;
 using Serilog;
 
-const int maxRequestBodyBytes = 64 * 1024;
+const int maxRequestBodyBytes = RequestBodyLimitMiddleware.MaxRequestBodyBytes;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -20,6 +21,12 @@ builder.WebHost.ConfigureKestrel(options =>
 
 builder.Services.Configure<FormOptions>(options =>
     options.MultipartBodyLengthLimit = maxRequestBodyBytes);
+
+builder.Services.Configure<IISServerOptions>(options =>
+    options.MaxRequestBodySize = maxRequestBodyBytes);
+
+builder.Services.Configure<RouteHandlerOptions>(options =>
+    options.ThrowOnBadRequest = true);
 
 builder.Host.UseSerilog((context, services, configuration) =>
     configuration
@@ -40,14 +47,10 @@ builder.Services.ConfigureHttpJsonOptions(options =>
 
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+builder.Services.AddValidatorsFromAssemblyContaining<ApplicationAssemblyMarker>();
 builder.Services.AddOpenApi();
 
-builder.Services.Configure<ForwardedHeadersOptions>(options =>
-{
-    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
-    options.KnownIPNetworks.Clear();
-    options.KnownProxies.Clear();
-});
+builder.Services.AddMawidFlowProxyTrust();
 
 builder.Services.AddCors(options =>
     options.AddDefaultPolicy(policy =>
@@ -56,20 +59,17 @@ builder.Services.AddCors(options =>
             .AllowAnyMethod()
             .AllowCredentials()));
 
-builder.Services.AddAuthentication().AddJwtBearer();
-builder.Services.AddAuthorization();
-builder.Services.AddRateLimiter(_ => { });
+builder.Services.AddMawidFlowSecurity();
+builder.Services.AddMawidFlowRateLimiting();
 builder.Services.AddHostedService<TimeZoneValidationHostedService>();
 
 var app = builder.Build();
 
-var proxySecret = builder.Configuration["Proxy:SharedSecret"];
-app.UseWhen(
-    context => HasValidProxySecret(context, proxySecret),
-    branch => branch.UseForwardedHeaders());
+app.UseTrustedProxyForwardedHeaders();
 
 app.UseSerilogRequestLogging();
 app.UseExceptionHandler();
+app.UseMiddleware<RequestBodyLimitMiddleware>();
 
 if (!app.Environment.IsDevelopment())
 {
@@ -92,20 +92,10 @@ if (app.Environment.IsDevelopment())
 }
 
 app.MapHealthEndpoints();
+app.MapAuthEndpoints();
+
+AdminEndpointPolicyGuard.EnsureCompliant(app);
 
 app.Run();
-
-static bool HasValidProxySecret(HttpContext context, string? expectedSecret)
-{
-    if (string.IsNullOrEmpty(expectedSecret)
-        || !context.Request.Headers.TryGetValue("X-MWF-Proxy-Secret", out var provided))
-    {
-        return false;
-    }
-
-    var expectedBytes = Encoding.UTF8.GetBytes(expectedSecret);
-    var providedBytes = Encoding.UTF8.GetBytes(provided.ToString());
-    return CryptographicOperations.FixedTimeEquals(expectedBytes, providedBytes);
-}
 
 public partial class Program;

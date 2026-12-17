@@ -1,6 +1,5 @@
-using System.Diagnostics;
+using MawidFlow.Domain.Common;
 using Microsoft.AspNetCore.Diagnostics;
-using Microsoft.AspNetCore.Mvc;
 
 namespace MawidFlow.Api.Middleware;
 
@@ -13,6 +12,19 @@ public sealed class GlobalExceptionHandler(
         Exception exception,
         CancellationToken cancellationToken)
     {
+        if (exception is DomainException domainException)
+        {
+            logger.LogInformation(
+                "Domain exception ({Code}) on {Method} {Path}: {Detail}",
+                domainException.Error.Code,
+                httpContext.Request.Method,
+                httpContext.Request.Path,
+                domainException.Error.Detail);
+
+            await MawidFlowProblems.WriteAsync(httpContext, domainException.Error, cancellationToken);
+            return true;
+        }
+
         var (statusCode, code, title) = exception switch
         {
             BadHttpRequestException { StatusCode: StatusCodes.Status413PayloadTooLarge } =>
@@ -41,22 +53,13 @@ public sealed class GlobalExceptionHandler(
                 httpContext.Request.Path);
         }
 
-        var problem = new ProblemDetails
-        {
-            Type = $"urn:mawidflow:problem:{code}",
-            Title = title,
-            Status = statusCode,
-            Detail = environment.IsDevelopment() ? exception.Message : title,
-            Instance = httpContext.Request.Path
-        };
-        problem.Extensions["code"] = code;
-        problem.Extensions["traceId"] = Activity.Current?.Id ?? httpContext.TraceIdentifier;
-
-        httpContext.Response.StatusCode = statusCode;
-        await httpContext.Response.WriteAsJsonAsync(
-            problem,
-            options: null,
-            contentType: "application/problem+json",
+        var detail = environment.IsDevelopment() ? exception.Message : title;
+        await MawidFlowProblems.WriteAsync(
+            httpContext,
+            statusCode,
+            code,
+            title,
+            detail,
             cancellationToken: cancellationToken);
 
         return true;

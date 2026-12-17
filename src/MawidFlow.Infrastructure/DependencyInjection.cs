@@ -1,5 +1,6 @@
 using MawidFlow.Application.Common.Options;
 using MawidFlow.Application.Common.Ports;
+using MawidFlow.Application.Identity;
 using MawidFlow.Application.Notifications;
 using MawidFlow.Application.Scheduling;
 using MawidFlow.Domain.ValueRules;
@@ -39,12 +40,17 @@ public static class DependencyInjection
 
         services.AddIdentityCore<ApplicationUser>(options =>
             {
+                options.User.RequireUniqueEmail = true;
                 options.Lockout.AllowedForNewUsers = true;
                 options.Lockout.MaxFailedAccessAttempts = 5;
                 options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
             })
             .AddRoles<IdentityRole<Guid>>()
             .AddEntityFrameworkStores<AppDbContext>();
+
+        services.AddScoped<IStaffAccountService, IdentityStaffAccountService>();
+        services.AddScoped<IRefreshTokenStore, EfRefreshTokenStore>();
+        services.AddHostedService<NonDemoAdminBootstrapper>();
 
         services.AddSingleton<ITimeZoneValidator, TimeZoneStartupValidator>();
         services.AddSingleton<IReferenceCodeGenerator, ReferenceCodeGenerator>();

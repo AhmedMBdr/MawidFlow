@@ -1,0 +1,48 @@
+@baseUrl = http://localhost:5080
+@email = admin@mawidflow.local
+@password = Passw0rd!
+@accessToken = replace-with-jwt
+@refreshToken = replace-with-mwf_rt-cookie
+
+### Login (200 OK + sets mwf_rt cookie)
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{email}}",
+  "password": "{{password}}"
+}
+
+### Login with invalid credentials (401 ProblemDetails)
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{email}}",
+  "password": "WrongPassword!"
+}
+
+### Refresh token (200 OK + rotates mwf_rt cookie)
+POST {{baseUrl}}/api/auth/refresh
+X-Requested-With: mawidflow
+Cookie: mwf_rt={{refreshToken}}
+
+### Refresh token without X-Requested-With guard (401 refresh-token-invalid)
+POST {{baseUrl}}/api/auth/refresh
+Cookie: mwf_rt={{refreshToken}}
+
+### Refresh token with reused/rotated token (401 refresh-token-invalid + revokes family)
+POST {{baseUrl}}/api/auth/refresh
+X-Requested-With: mawidflow
+Cookie: mwf_rt={{refreshToken}}
+
+### Get current authenticated staff user (200 OK)
+GET {{baseUrl}}/api/auth/me
+Authorization: Bearer {{accessToken}}
+
+### Get current user without token (401 unauthenticated)
+GET {{baseUrl}}/api/auth/me
+
+### Logout (204 No Content + clears mwf_rt cookie)
+POST {{baseUrl}}/api/auth/logout
+Cookie: mwf_rt={{refreshToken}}
