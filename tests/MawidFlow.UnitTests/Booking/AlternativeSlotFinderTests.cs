@@ -107,6 +107,7 @@ public sealed class AlternativeSlotFinderTests
             ct: CancellationToken.None);
 
         Assert.Equal(5, alternatives.Count);
+        Assert.False(store.LastAllowInactiveService);
         Assert.Equal(
             [
                 new SlotAlternative(RequestedProviderId, "د. سارة", "Dr. Sara", minus15, minus15.AddMinutes(15)),
@@ -123,15 +124,18 @@ public sealed class AlternativeSlotFinderTests
     {
         var requestedStartUtc = BusinessTimeConverter.ConvertLocalToUtc(TargetDate, new TimeOnly(10, 0), CairoTz);
 
-        var sutNull = CreateSut(new FakeAlternativeSlotDataStore(null));
+        var storeNull = new FakeAlternativeSlotDataStore(null);
+        var sutNull = CreateSut(storeNull);
         var emptyFromNull = await sutNull.FindAlternativesAsync(
             ServiceId,
             RequestedProviderId,
             requestedStartUtc,
             CairoTz,
-            SlotQueryMode.Public);
+            SlotQueryMode.Public,
+            allowInactiveService: true);
 
         Assert.Empty(emptyFromNull);
+        Assert.True(storeNull.LastAllowInactiveService);
 
         var allBlockedData = new AlternativeSlotScheduleData(
             ServiceDurationMinutes: 30,
@@ -181,13 +185,20 @@ public sealed class AlternativeSlotFinderTests
 
     private sealed class FakeAlternativeSlotDataStore(AlternativeSlotScheduleData? data) : IAlternativeSlotDataStore
     {
+        public bool? LastAllowInactiveService { get; private set; }
+
         public Task<AlternativeSlotScheduleData?> LoadForAlternativesAsync(
             Guid serviceId,
             Guid requestedProviderId,
             short dayOfWeek,
             DateTime windowStartUtc,
             DateTime windowEndUtc,
-            CancellationToken ct = default) => Task.FromResult(data);
+            bool allowInactiveService = false,
+            CancellationToken ct = default)
+        {
+            LastAllowInactiveService = allowInactiveService;
+            return Task.FromResult(data);
+        }
     }
 
     private sealed class FakeTimeProvider(DateTimeOffset utcNow) : TimeProvider

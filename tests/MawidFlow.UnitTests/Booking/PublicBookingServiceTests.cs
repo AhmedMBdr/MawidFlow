@@ -506,6 +506,7 @@ public sealed class PublicBookingServiceTests
             TimeZoneInfo businessTimeZone,
             SlotQueryMode mode,
             Guid? excludeAppointmentId = null,
+            bool allowInactiveService = false,
             CancellationToken ct = default)
         {
             CallCount++;

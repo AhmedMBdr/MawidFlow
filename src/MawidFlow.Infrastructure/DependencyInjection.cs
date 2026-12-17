@@ -1,14 +1,18 @@
+using MawidFlow.Application.Appointments;
 using MawidFlow.Application.Booking;
 using MawidFlow.Application.Catalog;
 using MawidFlow.Application.Common.Options;
 using MawidFlow.Application.Common.Ports;
+using MawidFlow.Application.Customers;
 using MawidFlow.Application.Identity;
 using MawidFlow.Application.Notifications;
 using MawidFlow.Application.Scheduling;
 using MawidFlow.Application.Settings;
 using MawidFlow.Domain.ValueRules;
+using MawidFlow.Infrastructure.Appointments;
 using MawidFlow.Infrastructure.Booking;
 using MawidFlow.Infrastructure.Catalog;
+using MawidFlow.Infrastructure.Customers;
 using MawidFlow.Infrastructure.Health;
 using MawidFlow.Infrastructure.Identity;
 using MawidFlow.Infrastructure.Notifications;
@@ -94,6 +98,13 @@ public static class DependencyInjection
         services.AddScoped<IAlternativeSlotFinder, AlternativeSlotFinder>();
         services.AddScoped<IPublicBookingStore, EfPublicBookingStore>();
         services.AddScoped<IPublicBookingService, PublicBookingService>();
+
+        services.AddScoped<IStaffAppointmentStore, EfStaffAppointmentStore>();
+        services.AddScoped<IAdminSlotService, AdminSlotService>();
+        services.AddScoped<IStaffAppointmentService, StaffAppointmentService>();
+
+        services.AddScoped<ICustomerStore, EfCustomerStore>();
+        services.AddScoped<ICustomerService, CustomerService>();
 
         services.AddSingleton<ChannelNotificationQueue>();
         services.AddSingleton<INotificationQueue>(sp => sp.GetRequiredService<ChannelNotificationQueue>());

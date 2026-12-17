@@ -1,7 +1,9 @@
 using System.Text.Json.Serialization;
 using FluentValidation;
+using MawidFlow.Api.Appointments;
 using MawidFlow.Api.Booking;
 using MawidFlow.Api.Catalog;
+using MawidFlow.Api.Customers;
 using MawidFlow.Api.Endpoints;
 using MawidFlow.Api.HostedServices;
 using MawidFlow.Api.Identity;
@@ -107,6 +109,8 @@ app.MapBlockedSlotEndpoints();
 app.MapPublicSlotEndpoints();
 app.MapPublicBookingEndpoints();
 app.MapNotificationEndpoints();
+app.MapStaffAppointmentEndpoints();
+app.MapCustomerEndpoints();
 
 AdminEndpointPolicyGuard.EnsureCompliant(app);
 

@@ -16,6 +16,7 @@ public interface IAlternativeSlotFinder
         TimeZoneInfo businessTimeZone,
         SlotQueryMode mode,
         Guid? excludeAppointmentId = null,
+        bool allowInactiveService = false,
         CancellationToken ct = default);
 }
 
@@ -35,6 +36,7 @@ public sealed class AlternativeSlotFinder(
         TimeZoneInfo businessTimeZone,
         SlotQueryMode mode,
         Guid? excludeAppointmentId = null,
+        bool allowInactiveService = false,
         CancellationToken ct = default)
     {
         var max = Math.Max(0, options.AlternativeSlotsMax);
@@ -56,6 +58,7 @@ public sealed class AlternativeSlotFinder(
             (short)date.DayOfWeek,
             dayStartUtc.AddDays(-1),
             dayStartUtc.AddDays(2),
+            allowInactiveService,
             ct);
 
         if (data is null || data.Providers.Count == 0)

@@ -47,6 +47,7 @@ public interface IAlternativeSlotDataStore
         short dayOfWeek,
         DateTime windowStartUtc,
         DateTime windowEndUtc,
+        bool allowInactiveService = false,
         CancellationToken ct = default);
 }
 

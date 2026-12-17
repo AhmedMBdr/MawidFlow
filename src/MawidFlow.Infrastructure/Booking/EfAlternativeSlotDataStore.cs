@@ -19,6 +19,7 @@ public sealed class EfAlternativeSlotDataStore(AppDbContext db) : IAlternativeSl
         short dayOfWeek,
         DateTime windowStartUtc,
         DateTime windowEndUtc,
+        bool allowInactiveService = false,
         CancellationToken ct = default)
     {
         var service = await db.Services
@@ -27,7 +28,7 @@ public sealed class EfAlternativeSlotDataStore(AppDbContext db) : IAlternativeSl
             .Select(s => new { s.IsActive, s.DurationMinutes, s.BufferMinutes })
             .SingleOrDefaultAsync(ct);
 
-        if (service is null || !service.IsActive)
+        if (service is null || (!allowInactiveService && !service.IsActive))
         {
             return null;
         }

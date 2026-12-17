@@ -148,7 +148,7 @@ public sealed class PublicBookingService(
                     businessTimeZone,
                     SlotQueryMode.Public,
                     excludeAppointmentId: null,
-                    ct);
+                    ct: ct);
 
                 throw new DomainException(DomainErrors.SlotConflict(alternatives));
             }

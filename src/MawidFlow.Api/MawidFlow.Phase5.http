@@ -1,0 +1,306 @@
+@baseUrl = http://localhost:5080
+@adminToken = replace-with-admin-jwt
+@receptionistToken = replace-with-receptionist-jwt
+@providerToken = replace-with-provider-jwt
+@serviceId = 00000000-0000-0000-0000-000000000001
+@providerId = 00000000-0000-0000-0000-000000000002
+@appointmentId = 00000000-0000-0000-0000-000000000003
+@foreignAppointmentId = 00000000-0000-0000-0000-000000000004
+@customerId = 00000000-0000-0000-0000-000000000005
+@missingId = 99999999-9999-9999-9999-999999999999
+
+### ============================================================================
+### 1. Staff Today Dashboard (GET /api/admin/dashboard/today)
+### ============================================================================
+
+### 1.1 Today dashboard as Admin (200 OK - includes revenueToday and revenueWeek)
+GET {{baseUrl}}/api/admin/dashboard/today
+Authorization: Bearer {{adminToken}}
+Accept: application/json
+
+### 1.2 Today dashboard as Provider (200 OK - own queue only, masked phone, no revenue)
+GET {{baseUrl}}/api/admin/dashboard/today
+Authorization: Bearer {{providerToken}}
+Accept: application/json
+
+### 1.3 Today dashboard unauthenticated (401 unauthenticated)
+GET {{baseUrl}}/api/admin/dashboard/today
+Accept: application/json
+
+### ============================================================================
+### 2. Staff Slots (GET /api/admin/slots)
+### ============================================================================
+
+### 2.1 Available staff slots with optional excludeAppointmentId (200 OK - StaffDesk)
+GET {{baseUrl}}/api/admin/slots?serviceId={{serviceId}}&providerId={{providerId}}&date=2026-12-20&excludeAppointmentId={{appointmentId}}
+Authorization: Bearer {{receptionistToken}}
+Accept: application/json
+
+### 2.2 Staff slots with invalid date format (400 validation-failed)
+GET {{baseUrl}}/api/admin/slots?serviceId={{serviceId}}&providerId={{providerId}}&date=20-12-2026
+Authorization: Bearer {{receptionistToken}}
+Accept: application/json
+
+### 2.3 Staff slots as Provider role (403 forbidden)
+GET {{baseUrl}}/api/admin/slots?serviceId={{serviceId}}&providerId={{providerId}}&date=2026-12-20
+Authorization: Bearer {{providerToken}}
+Accept: application/json
+
+### ============================================================================
+### 3. Walk-In Appointment Creation (POST /api/admin/appointments)
+### ============================================================================
+
+### 3.1 Create walk-in appointment for a new customer (201 Created + Location)
+POST {{baseUrl}}/api/admin/appointments
+Authorization: Bearer {{receptionistToken}}
+Content-Type: application/json
+
+{
+  "serviceId": "{{serviceId}}",
+  "providerId": "{{providerId}}",
+  "startUtc": "2026-12-20T09:00:00Z",
+  "customerId": null,
+  "customer": {
+    "fullName": "خالد منصور",
+    "phoneCountryCode": "+20",
+    "phoneNational": "01001234567",
+    "email": "khaled@example.com",
+    "preferredLocale": "ar"
+  }
+}
+
+### 3.2 Create walk-in appointment for an existing customer (201 Created + Location)
+POST {{baseUrl}}/api/admin/appointments
+Authorization: Bearer {{receptionistToken}}
+Content-Type: application/json
+
+{
+  "serviceId": "{{serviceId}}",
+  "providerId": "{{providerId}}",
+  "startUtc": "2026-12-20T10:00:00Z",
+  "customerId": "{{customerId}}",
+  "customer": null
+}
+
+### 3.3 Create walk-in with both customerId and customer (400 validation-failed)
+POST {{baseUrl}}/api/admin/appointments
+Authorization: Bearer {{receptionistToken}}
+Content-Type: application/json
+
+{
+  "serviceId": "{{serviceId}}",
+  "providerId": "{{providerId}}",
+  "startUtc": "2026-12-20T10:30:00Z",
+  "customerId": "{{customerId}}",
+  "customer": {
+    "fullName": "Invalid Dual",
+    "phoneCountryCode": "+20",
+    "phoneNational": "01001234567",
+    "email": null,
+    "preferredLocale": "en"
+  }
+}
+
+### 3.4 Create walk-in as Provider role (403 forbidden)
+POST {{baseUrl}}/api/admin/appointments
+Authorization: Bearer {{providerToken}}
+Content-Type: application/json
+
+{
+  "serviceId": "{{serviceId}}",
+  "providerId": "{{providerId}}",
+  "startUtc": "2026-12-20T11:00:00Z",
+  "customerId": "{{customerId}}",
+  "customer": null
+}
+
+### ============================================================================
+### 4. Appointment Listing & Detail (GET /api/admin/appointments, /{id})
+### ============================================================================
+
+### 4.1 List appointments in UTC range (200 OK - StaffAny)
+GET {{baseUrl}}/api/admin/appointments?fromUtc=2026-12-01T00:00:00Z&toUtc=2026-12-31T23:59:59Z&providerId={{providerId}}&status=Confirmed&search=MWF&page=1&pageSize=25
+Authorization: Bearer {{receptionistToken}}
+Accept: application/json
+
+### 4.2 List appointments with range > 31 days (400 validation-failed)
+GET {{baseUrl}}/api/admin/appointments?fromUtc=2026-11-01T00:00:00Z&toUtc=2026-12-31T23:59:59Z&page=1&pageSize=25
+Authorization: Bearer {{receptionistToken}}
+Accept: application/json
+
+### 4.3 Get appointment detail as Receptionist (200 OK - unmasked phone, email, priceSnapshot)
+GET {{baseUrl}}/api/admin/appointments/{{appointmentId}}
+Authorization: Bearer {{receptionistToken}}
+Accept: application/json
+
+### 4.4 Get foreign appointment as Provider (404 not-found - IDOR protection)
+GET {{baseUrl}}/api/admin/appointments/{{foreignAppointmentId}}
+Authorization: Bearer {{providerToken}}
+Accept: application/json
+
+### ============================================================================
+### 5. Lifecycle Transitions (POST /api/admin/appointments/{id}/transitions)
+### ============================================================================
+
+### 5.1 Confirm a pending appointment (200 OK)
+POST {{baseUrl}}/api/admin/appointments/{{appointmentId}}/transitions
+Authorization: Bearer {{receptionistToken}}
+Content-Type: application/json
+
+{
+  "targetStatus": "Confirmed",
+  "reason": null,
+  "rowVersion": 1
+}
+
+### 5.2 Transition with stale rowVersion (409 concurrency-conflict) or invalid target (409 invalid-transition)
+POST {{baseUrl}}/api/admin/appointments/{{appointmentId}}/transitions
+Authorization: Bearer {{receptionistToken}}
+Content-Type: application/json
+
+{
+  "targetStatus": "Completed",
+  "reason": null,
+  "rowVersion": 999999
+}
+
+### 5.3 Transition with rowVersion = 0 (400 validation-failed)
+POST {{baseUrl}}/api/admin/appointments/{{appointmentId}}/transitions
+Authorization: Bearer {{receptionistToken}}
+Content-Type: application/json
+
+{
+  "targetStatus": "Confirmed",
+  "reason": null,
+  "rowVersion": 0
+}
+
+### ============================================================================
+### 6. Reschedule (PUT /api/admin/appointments/{id}/schedule)
+### ============================================================================
+
+### 6.1 Reschedule appointment to a new slot/provider (200 OK - StaffDesk)
+PUT {{baseUrl}}/api/admin/appointments/{{appointmentId}}/schedule
+Authorization: Bearer {{receptionistToken}}
+Content-Type: application/json
+
+{
+  "startUtc": "2026-12-21T11:00:00Z",
+  "providerId": "{{providerId}}",
+  "rowVersion": 2
+}
+
+### 6.2 Reschedule with stale rowVersion (409 concurrency-conflict)
+PUT {{baseUrl}}/api/admin/appointments/{{appointmentId}}/schedule
+Authorization: Bearer {{receptionistToken}}
+Content-Type: application/json
+
+{
+  "startUtc": "2026-12-21T12:00:00Z",
+  "providerId": "{{providerId}}",
+  "rowVersion": 999999
+}
+
+### ============================================================================
+### 7. Internal Notes (PATCH /api/admin/appointments/{id}/notes)
+### ============================================================================
+
+### 7.1 Update internal notes as Provider on own appointment (200 OK)
+PATCH {{baseUrl}}/api/admin/appointments/{{appointmentId}}/notes
+Authorization: Bearer {{providerToken}}
+Content-Type: application/json
+
+{
+  "internalNotes": "Patient requested follow-up check in 2 weeks.",
+  "rowVersion": 2
+}
+
+### 7.2 Update internal notes with missing rowVersion (400 validation-failed)
+PATCH {{baseUrl}}/api/admin/appointments/{{appointmentId}}/notes
+Authorization: Bearer {{providerToken}}
+Content-Type: application/json
+
+{
+  "internalNotes": "Note without version",
+  "rowVersion": 0
+}
+
+### ============================================================================
+### 8. Desk Payment Status (PATCH /api/admin/appointments/{id}/payment)
+### ============================================================================
+
+### 8.1 Update payment status to PaidAtDesk (200 OK - StaffDesk)
+PATCH {{baseUrl}}/api/admin/appointments/{{appointmentId}}/payment
+Authorization: Bearer {{receptionistToken}}
+Content-Type: application/json
+
+{
+  "paymentStatus": "PaidAtDesk",
+  "rowVersion": 2
+}
+
+### 8.2 Update payment status with unsupported value Refunded (400 validation-failed / bad request)
+PATCH {{baseUrl}}/api/admin/appointments/{{appointmentId}}/payment
+Authorization: Bearer {{receptionistToken}}
+Content-Type: application/json
+
+{
+  "paymentStatus": "Refunded",
+  "rowVersion": 2
+}
+
+### 8.3 Update payment status as Provider role (403 forbidden)
+PATCH {{baseUrl}}/api/admin/appointments/{{appointmentId}}/payment
+Authorization: Bearer {{providerToken}}
+Content-Type: application/json
+
+{
+  "paymentStatus": "PaidAtDesk",
+  "rowVersion": 2
+}
+
+### ============================================================================
+### 9. Customers Directory (GET / PUT /api/admin/customers)
+### ============================================================================
+
+### 9.1 Search customers by name or phone suffix (200 OK - StaffDesk)
+GET {{baseUrl}}/api/admin/customers?search=4567&page=1&pageSize=25
+Authorization: Bearer {{receptionistToken}}
+Accept: application/json
+
+### 9.2 Search customers with out-of-range pageSize (400 validation-failed)
+GET {{baseUrl}}/api/admin/customers?page=1&pageSize=200
+Authorization: Bearer {{receptionistToken}}
+Accept: application/json
+
+### 9.3 Get customer detail with appointment history (200 OK)
+GET {{baseUrl}}/api/admin/customers/{{customerId}}
+Authorization: Bearer {{receptionistToken}}
+Accept: application/json
+
+### 9.4 Get non-existent customer detail (404 not-found)
+GET {{baseUrl}}/api/admin/customers/{{missingId}}
+Authorization: Bearer {{receptionistToken}}
+Accept: application/json
+
+### 9.5 Update customer editable contact details (200 OK)
+PUT {{baseUrl}}/api/admin/customers/{{customerId}}
+Authorization: Bearer {{receptionistToken}}
+Content-Type: application/json
+
+{
+  "fullName": "خالد منصور علي",
+  "email": "khaled.ali@example.com",
+  "preferredLocale": "en"
+}
+
+### 9.6 Update customer with invalid email and locale (400 validation-failed)
+PUT {{baseUrl}}/api/admin/customers/{{customerId}}
+Authorization: Bearer {{receptionistToken}}
+Content-Type: application/json
+
+{
+  "fullName": "X",
+  "email": "not-an-email",
+  "preferredLocale": "fr"
+}
