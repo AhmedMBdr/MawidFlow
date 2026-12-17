@@ -38,6 +38,7 @@ public interface IJwtTokenGenerator
 public interface IAuthService
 {
     Task<AuthSession> LoginAsync(LoginRequest request, string? clientIp, CancellationToken ct);
+    Task<AuthSession> IssueSessionForUserAsync(Guid userId, string? clientIp, CancellationToken ct);
     Task<AuthSession> RefreshAsync(string? refreshToken, string? clientIp, CancellationToken ct);
     Task LogoutAsync(string? refreshToken, CancellationToken ct);
 }

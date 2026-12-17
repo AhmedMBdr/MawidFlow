@@ -4,6 +4,7 @@ using MawidFlow.Application.Catalog;
 using MawidFlow.Application.Common.Options;
 using MawidFlow.Application.Common.Ports;
 using MawidFlow.Application.Customers;
+using MawidFlow.Application.Demo;
 using MawidFlow.Application.Identity;
 using MawidFlow.Application.Notifications;
 using MawidFlow.Application.Scheduling;
@@ -13,6 +14,7 @@ using MawidFlow.Infrastructure.Appointments;
 using MawidFlow.Infrastructure.Booking;
 using MawidFlow.Infrastructure.Catalog;
 using MawidFlow.Infrastructure.Customers;
+using MawidFlow.Infrastructure.Demo;
 using MawidFlow.Infrastructure.Health;
 using MawidFlow.Infrastructure.Identity;
 using MawidFlow.Infrastructure.Notifications;
@@ -65,6 +67,11 @@ public static class DependencyInjection
         services.AddScoped<IStaffUserService, StaffUserService>();
         services.AddScoped<IRefreshTokenStore, EfRefreshTokenStore>();
         services.AddHostedService<NonDemoAdminBootstrapper>();
+
+        services.AddSingleton<IDemoResetState, DemoResetState>();
+        services.AddScoped<IDemoSeeder, DemoSeeder>();
+        services.AddScoped<IDemoService, DemoService>();
+        services.AddHostedService<DemoSeederHostedService>();
 
         services.AddMemoryCache();
         services.AddSingleton<IBusinessSettingsCache, MemoryBusinessSettingsCache>();

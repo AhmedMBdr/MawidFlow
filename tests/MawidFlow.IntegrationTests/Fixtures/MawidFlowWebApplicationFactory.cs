@@ -1,8 +1,10 @@
+using MawidFlow.Infrastructure.Demo;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 
 namespace MawidFlow.IntegrationTests.Fixtures;
 
@@ -11,7 +13,8 @@ public sealed class MawidFlowWebApplicationFactory(
     string environmentName = "Development",
     Action<IApplicationBuilder>? configureExtraEndpoints = null,
     IReadOnlyDictionary<string, string?>? settings = null,
-    Action<IServiceCollection>? configureServices = null) : WebApplicationFactory<Program>
+    Action<IServiceCollection>? configureServices = null,
+    bool enableDemoStartupSeed = false) : WebApplicationFactory<Program>
 {
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
@@ -37,6 +40,20 @@ public sealed class MawidFlowWebApplicationFactory(
         {
             builder.ConfigureServices(services =>
                 services.AddSingleton<IStartupFilter>(new PostPipelineStartupFilter(configureExtraEndpoints)));
+        }
+
+        if (!enableDemoStartupSeed)
+        {
+            builder.ConfigureServices(services =>
+            {
+                var descriptor = services.FirstOrDefault(
+                    d => d.ServiceType == typeof(IHostedService) &&
+                         d.ImplementationType == typeof(DemoSeederHostedService));
+                if (descriptor is not null)
+                {
+                    services.Remove(descriptor);
+                }
+            });
         }
 
         if (configureServices is not null)

@@ -17,6 +17,20 @@ public sealed class AuthService(
     public async Task<AuthSession> LoginAsync(LoginRequest request, string? clientIp, CancellationToken ct)
     {
         var account = await accounts.VerifyPasswordAsync(request.Email.Trim(), request.Password, ct);
+        return await IssueSessionForAccountAsync(account, clientIp, ct);
+    }
+
+    public async Task<AuthSession> IssueSessionForUserAsync(Guid userId, string? clientIp, CancellationToken ct)
+    {
+        var account = await accounts.FindByIdAsync(userId, ct);
+        return await IssueSessionForAccountAsync(account, clientIp, ct);
+    }
+
+    private async Task<AuthSession> IssueSessionForAccountAsync(
+        StaffAccount? account,
+        string? clientIp,
+        CancellationToken ct)
+    {
         if (account is null || !account.IsActive || account.Role is null)
         {
             throw new DomainException(AuthErrors.InvalidCredentials);

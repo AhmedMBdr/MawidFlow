@@ -4,6 +4,7 @@ using MawidFlow.Api.Appointments;
 using MawidFlow.Api.Booking;
 using MawidFlow.Api.Catalog;
 using MawidFlow.Api.Customers;
+using MawidFlow.Api.Demo;
 using MawidFlow.Api.Endpoints;
 using MawidFlow.Api.HostedServices;
 using MawidFlow.Api.Identity;
@@ -15,8 +16,11 @@ using MawidFlow.Api.Security;
 using MawidFlow.Api.Settings;
 using MawidFlow.Application;
 using MawidFlow.Application.Common.Options;
+using MawidFlow.Domain.Common;
 using MawidFlow.Infrastructure;
 using Microsoft.AspNetCore.Http.Features;
+using Microsoft.Extensions.Options;
+using Microsoft.OpenApi;
 using Serilog;
 
 const int maxRequestBodyBytes = RequestBodyLimitMiddleware.MaxRequestBodyBytes;
@@ -55,7 +59,24 @@ builder.Services.ConfigureHttpJsonOptions(options =>
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddValidatorsFromAssemblyContaining<ApplicationAssemblyMarker>();
-builder.Services.AddOpenApi();
+builder.Services.AddOpenApi("v1", options =>
+{
+    options.AddDocumentTransformer((document, _, _) =>
+    {
+        document.Info.Title = "MawidFlow API";
+        document.Info.Version = "v1";
+        document.Components ??= new OpenApiComponents();
+        document.Components.SecuritySchemes ??= new Dictionary<string, IOpenApiSecurityScheme>();
+        document.Components.SecuritySchemes["Bearer"] = new OpenApiSecurityScheme
+        {
+            Type = SecuritySchemeType.Http,
+            Scheme = "bearer",
+            BearerFormat = "JWT",
+            Description = "JWT Bearer authentication"
+        };
+        return Task.CompletedTask;
+    });
+});
 
 builder.Services.AddMawidFlowProxyTrust();
 
@@ -89,11 +110,22 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseRouting();
+app.Use((ctx, next) =>
+{
+    if (ctx.GetEndpoint()?.Metadata.GetMetadata<DemoEndpointMetadata>() is not null &&
+        !ctx.RequestServices.GetRequiredService<MawidFlowOptions>().Demo.Enabled)
+    {
+        throw new DomainException(DomainErrors.NotFound("Demo mode is disabled."));
+    }
+
+    return next(ctx);
+});
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseRateLimiter();
 
-if (app.Environment.IsDevelopment())
+var demoEnabled = app.Services.GetRequiredService<IOptions<MawidFlowOptions>>().Value.Demo.Enabled;
+if (app.Environment.IsDevelopment() || demoEnabled)
 {
     app.MapOpenApi();
 }
@@ -111,6 +143,7 @@ app.MapPublicBookingEndpoints();
 app.MapNotificationEndpoints();
 app.MapStaffAppointmentEndpoints();
 app.MapCustomerEndpoints();
+app.MapDemoEndpoints();
 
 AdminEndpointPolicyGuard.EnsureCompliant(app);
 

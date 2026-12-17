@@ -127,7 +127,7 @@ public static class AuthEndpoints
             currentUser.ProviderId));
     }
 
-    private static void AppendRefreshCookie(
+    internal static void AppendRefreshCookie(
         HttpContext httpContext,
         string rawToken,
         MawidFlowOptions options) =>
@@ -144,7 +144,7 @@ public static class AuthEndpoints
                 IsEssential = true
             });
 
-    private static string? GetClientIp(HttpContext httpContext)
+    internal static string? GetClientIp(HttpContext httpContext)
     {
         var ip = httpContext.Connection.RemoteIpAddress;
         if (ip is null)

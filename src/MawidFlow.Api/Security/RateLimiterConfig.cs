@@ -77,6 +77,8 @@ public static class RateLimiterConfig
                         GetClientIpKey(ctx),
                         _ => CreateFixedWindowOptions(300, TimeSpan.FromMinutes(1))));
 
+                var demoResetCooldownSeconds = Math.Max(1, cfg.GetValue("MawidFlow:Demo:ResetCooldownSeconds", 60));
+
                 AddIpPolicy(options, Auth, 5, TimeSpan.FromMinutes(1));
                 AddIpPolicy(options, PublicBooking, demoEnabled ? 30 : 10, TimeSpan.FromMinutes(1));
                 AddIpPolicy(options, PublicSlots, 120, TimeSpan.FromMinutes(1));
@@ -84,7 +86,7 @@ public static class RateLimiterConfig
                 options.AddPolicy(DemoReset, _ =>
                     RateLimitPartition.GetFixedWindowLimiter(
                         DemoReset,
-                        _ => CreateFixedWindowOptions(1, TimeSpan.FromSeconds(60))));
+                        _ => CreateFixedWindowOptions(1, TimeSpan.FromSeconds(demoResetCooldownSeconds))));
                 AddIpPolicy(options, InternalCron, 10, TimeSpan.FromMinutes(1));
             });
 
