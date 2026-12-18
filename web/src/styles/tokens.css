@@ -1,0 +1,327 @@
+:root {
+  /* Colors: Brand & Accent */
+  --color-primary: #0F766E;
+  --color-primary-active: color-mix(in srgb, var(--color-primary, #0F766E) 88%, #000000);
+  --color-primary-soft: color-mix(in srgb, var(--color-primary, #0F766E) 12%, #ffffff);
+  --color-primary-disabled: #e5e7eb;
+  --color-brand-accent: #3b82f6;
+
+  /* Colors: Text & Ink */
+  --color-ink: #111111;
+  --color-body: #374151;
+  --color-muted: #6b7280;
+  --color-muted-soft: #898989;
+  --color-on-primary: #ffffff;
+  --color-on-dark: #ffffff;
+  --color-on-dark-soft: #a1a1aa;
+
+  /* Colors: Surfaces & Borders */
+  --color-hairline: #e5e7eb;
+  --color-hairline-soft: #f3f4f6;
+  --color-canvas: #ffffff;
+  --color-surface-soft: #f8f9fa;
+  --color-surface-card: #f5f5f5;
+  --color-surface-strong: #e5e7eb;
+  --color-surface-dark: #101010;
+  --color-surface-dark-elevated: #1a1a1a;
+
+  /* Colors: Semantic & Badge Pastels */
+  --color-success: #10b981;
+  --color-warning: #f59e0b;
+  --color-error: #ef4444;
+  --color-badge-orange: #fb923c;
+  --color-badge-pink: #ec4899;
+  --color-badge-violet: #8b5cf6;
+  --color-badge-emerald: #34d399;
+
+  /* Typography */
+  --font-sans: 'Inter', 'IBM Plex Sans Arabic', 'Cairo', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Spacing */
+  --space-xxs: 4px;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+  --space-xxl: 48px;
+  --space-section: 96px;
+
+  /* Radii */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-pill: 9999px;
+  --radius-full: 9999px;
+
+  /* Shadows */
+  --shadow-subtle: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-elevated: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+/* Typography Hierarchy (DESIGN.md) */
+.type-display-xl {
+  font-family: var(--font-sans);
+  font-size: 64px;
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -2px;
+}
+
+.type-display-lg {
+  font-family: var(--font-sans);
+  font-size: 48px;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -1.5px;
+}
+
+.type-display-md {
+  font-family: var(--font-sans);
+  font-size: 36px;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -1px;
+}
+
+.type-display-sm {
+  font-family: var(--font-sans);
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.5px;
+}
+
+.type-title-lg {
+  font-family: var(--font-sans);
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.3px;
+}
+
+.type-title-md {
+  font-family: var(--font-sans);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0;
+}
+
+.type-title-sm {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0;
+}
+
+.type-body-md {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: 0;
+}
+
+.type-body-sm {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: 0;
+}
+
+.type-caption {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0;
+}
+
+.type-code {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: 0;
+}
+
+.type-button {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0;
+}
+
+.type-nav-link {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0;
+}
+
+/* Arabic RTL override: preserve cursive ligatures */
+[dir='rtl'] h1,
+[dir='rtl'] h2,
+[dir='rtl'] h3,
+[dir='rtl'] h4,
+[dir='rtl'] h5,
+[dir='rtl'] h6,
+[dir='rtl'] .type-display-xl,
+[dir='rtl'] .type-display-lg,
+[dir='rtl'] .type-display-md,
+[dir='rtl'] .type-display-sm,
+[dir='rtl'] .type-title-lg,
+[dir='rtl'] .type-title-md,
+[dir='rtl'] .type-title-sm {
+  letter-spacing: 0;
+}
+
+/* Status Badges (DESIGN.md Override 2, WCAG >= 4.5:1) */
+.mwf-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  border-radius: var(--radius-pill);
+  padding: 0.25rem 0.75rem;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.mwf-badge-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-full);
+  flex-shrink: 0;
+}
+
+/* AppointmentStatus (6) */
+.mwf-badge-appt-pending {
+  background-color: color-mix(in srgb, var(--color-warning) 12%, var(--color-canvas));
+  color: #92400e;
+}
+.mwf-badge-appt-pending .mwf-badge-dot {
+  background-color: var(--color-warning);
+}
+
+.mwf-badge-appt-confirmed {
+  background-color: color-mix(in srgb, var(--color-brand-accent) 12%, var(--color-canvas));
+  color: #1d4ed8;
+}
+.mwf-badge-appt-confirmed .mwf-badge-dot {
+  background-color: var(--color-brand-accent);
+}
+
+.mwf-badge-appt-checkedin {
+  background-color: color-mix(in srgb, var(--color-badge-violet) 12%, var(--color-canvas));
+  color: #5b21b6;
+}
+.mwf-badge-appt-checkedin .mwf-badge-dot {
+  background-color: var(--color-badge-violet);
+}
+
+.mwf-badge-appt-completed {
+  background-color: color-mix(in srgb, var(--color-success) 12%, var(--color-canvas));
+  color: #065f46;
+}
+.mwf-badge-appt-completed .mwf-badge-dot {
+  background-color: var(--color-success);
+}
+
+.mwf-badge-appt-cancelled {
+  background-color: var(--color-surface-card);
+  color: color-mix(in srgb, var(--color-muted) 82%, var(--color-ink));
+}
+
+.mwf-badge-appt-noshow {
+  background-color: color-mix(in srgb, var(--color-error) 12%, var(--color-canvas));
+  color: #991b1b;
+}
+.mwf-badge-appt-noshow .mwf-badge-dot {
+  background-color: var(--color-error);
+}
+
+/* PaymentStatus (3) */
+.mwf-badge-pay-unpaid {
+  background-color: var(--color-surface-card);
+  color: var(--color-body);
+  border: 1px solid var(--color-hairline);
+}
+
+.mwf-badge-pay-depositpaid {
+  background-color: color-mix(in srgb, var(--color-warning) 12%, var(--color-canvas));
+  color: #92400e;
+}
+
+.mwf-badge-pay-paidatdesk {
+  background-color: color-mix(in srgb, var(--color-success) 12%, var(--color-canvas));
+  color: #065f46;
+}
+
+/* NotificationLogs.Status (6) */
+.mwf-badge-notif-pending {
+  background-color: color-mix(in srgb, var(--color-warning) 12%, var(--color-canvas));
+  color: #92400e;
+}
+
+.mwf-badge-notif-sent {
+  background-color: color-mix(in srgb, var(--color-success) 12%, var(--color-canvas));
+  color: #065f46;
+}
+
+.mwf-badge-notif-failed {
+  background-color: color-mix(in srgb, var(--color-error) 12%, var(--color-canvas));
+  color: #991b1b;
+}
+
+.mwf-badge-notif-suppressed {
+  background-color: var(--color-surface-card);
+  color: color-mix(in srgb, var(--color-muted) 82%, var(--color-ink));
+}
+
+.mwf-badge-notif-generated {
+  background-color: color-mix(in srgb, var(--color-badge-orange) 12%, var(--color-canvas));
+  color: var(--color-ink);
+}
+
+.mwf-badge-notif-opened {
+  background-color: color-mix(in srgb, var(--color-badge-emerald) 12%, var(--color-canvas));
+  color: var(--color-ink);
+}
+
+/* Print Stylesheet (DESIGN.md Override 4, FR-043) */
+@media print {
+  @page {
+    margin: 12mm;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #111111 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  * {
+    box-shadow: none !important;
+  }
+
+  .demo-bar,
+  .admin-sidebar,
+  .top-nav,
+  .toast-region,
+  [data-print-hide='true'],
+  button:not([data-print-keep='true']) {
+    display: none !important;
+  }
+}

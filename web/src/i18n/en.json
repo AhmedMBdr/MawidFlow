@@ -1,0 +1,142 @@
+{
+  "common": {
+    "appName": "MawidFlow",
+    "loading": "Loading…",
+    "retry": "Retry",
+    "cancel": "Cancel",
+    "close": "Close",
+    "confirm": "Confirm",
+    "switchLanguage": "العربية",
+    "skipToContent": "Skip to main content",
+    "backToBooking": "Back to booking"
+  },
+  "nav": {
+    "publicBooking": "Book Appointment",
+    "manageBooking": "Manage Booking",
+    "staffPortal": "Staff Portal",
+    "mainNav": "Main navigation",
+    "adminDashboard": "Dashboard",
+    "calendar": "Calendar",
+    "catalog": "Catalog",
+    "customers": "Customers",
+    "settings": "Settings",
+    "signOut": "Sign out"
+  },
+  "coldStart": {
+    "title": "Waking up the server…",
+    "subtitle": "Free-tier cold start can take a few seconds. Retrying automatically…"
+  },
+  "status": {
+    "appointment": {
+      "Pending": "Pending",
+      "Confirmed": "Confirmed",
+      "CheckedIn": "Checked in",
+      "Completed": "Completed",
+      "Cancelled": "Cancelled",
+      "NoShow": "No-show"
+    },
+    "payment": {
+      "Unpaid": "Unpaid",
+      "DepositPaid": "Deposit paid",
+      "PaidAtDesk": "Paid at desk"
+    },
+    "notification": {
+      "Pending": "Pending",
+      "Sent": "Sent",
+      "Failed": "Failed",
+      "Suppressed": "Suppressed",
+      "Generated": "Generated",
+      "Opened": "Opened"
+    }
+  },
+  "demo": {
+    "badge": "Demo Mode",
+    "publicBooking": "Public Booking",
+    "admin": "Admin",
+    "receptionist": "Receptionist",
+    "drSara": "Dr. Sara",
+    "resetData": "Reset Data",
+    "simulateConcurrency": "Simulate Double-Booking",
+    "lastReset": "Last reset: {{time}}",
+    "neverReset": "Never reset",
+    "dismiss": "Hide demo bar",
+    "showBar": "Show demo bar",
+    "resetTitle": "Reset demo workspace",
+    "resetWarning": "This clears bookings created during this session and restores the selected demo profile.",
+    "resetProfileLabel": "Demo profile",
+    "profileCairo": "Cairo Specialty Clinic (EGP, Africa/Cairo)",
+    "profileRiyadh": "Riyadh Dental Center (SAR, Asia/Riyadh)",
+    "resetConfirm": "Reset workspace",
+    "resetSuccess": "Demo data has been reset.",
+    "resetCooldown": "Please wait {{seconds}}s before resetting again.",
+    "switchingRole": "Switching to {{role}}…",
+    "demoResetDetected": "Demo workspace was reset. Reloading current view."
+  },
+  "simulator": {
+    "title": "Concurrency Conflict Simulator",
+    "subtitle": "Sends two parallel booking requests for the same provider and slot to demonstrate PostgreSQL btree_gist double-booking protection.",
+    "providerLabel": "Provider",
+    "serviceLabel": "Service",
+    "slotLabel": "Time slot",
+    "runButton": "Send 2 parallel bookings",
+    "runningButton": "Sending parallel requests…",
+    "customerA": "Request A (Layla)",
+    "customerB": "Request B (Omar)",
+    "winnerHeading": "201 Created (Booking Confirmed)",
+    "conflictHeading": "409 Conflict (Double-Booking Blocked)",
+    "referenceCodeLabel": "Reference code",
+    "statusCodeLabel": "HTTP status",
+    "alternativesHeading": "Suggested alternative slots",
+    "problemJsonHeading": "RFC 9457 ProblemDetails",
+    "noOpenSlot": "No open slot available right now. Reset demo data first.",
+    "loadFailed": "Could not load available slots.",
+    "rerunButton": "Find next open slot and run again"
+  },
+  "errors": {
+    "generic": "Something went wrong. Please try again.",
+    "network": "Unable to reach the server. Check your connection and retry.",
+    "validationFailed": "Please review the highlighted fields and try again.",
+    "unauthenticated": "Your session has expired. Please sign in again.",
+    "invalidCredentials": "Invalid email or password.",
+    "forbidden": "You do not have permission to perform this action.",
+    "notFound": "The requested record could not be found.",
+    "slotConflict": "This time slot was just booked. Please select another time.",
+    "concurrencyConflict": "This record was updated by someone else. Refresh and try again.",
+    "rateLimited": "Too many requests. Please wait a moment and try again."
+  },
+  "placeholders": {
+    "comingSoonBadge": "Planned module",
+    "booking": {
+      "title": "Public Booking Flow",
+      "description": "Service selection, provider availability, and appointment booking will appear here."
+    },
+    "manageBooking": {
+      "title": "Manage Booking",
+      "description": "Customer self-service reschedule and cancellation details will appear here."
+    },
+    "login": {
+      "title": "Staff Sign In",
+      "description": "Staff authentication for Admin, Receptionist, and Provider roles will appear here."
+    },
+    "adminDashboard": {
+      "title": "Front-Desk Dashboard",
+      "description": "Today's appointments, check-in queue, and operational metrics will appear here."
+    },
+    "adminCalendar": {
+      "title": "Schedule Calendar",
+      "description": "Daily and weekly provider schedules will appear here."
+    },
+    "adminCatalog": {
+      "title": "Catalog & Schedules",
+      "description": "Services, providers, working hours, and time-off management will appear here."
+    },
+    "adminCustomers": {
+      "title": "Customer Directory",
+      "description": "Customer search and visit history will appear here."
+    },
+    "adminSettings": {
+      "title": "Business Settings",
+      "description": "Clinic branding, timezone, terminology preset, and notification settings will appear here."
+    }
+  }
+}
